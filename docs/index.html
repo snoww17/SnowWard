@@ -1,11 +1,15 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="coal" data-mode="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#151515">
+  <script src="./appearance.js"></script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23141b25'/%3E%3Cg fill='none' stroke='%23ced5df' stroke-width='3'%3E%3Cpath d='M13 20h15l4 4h19v23H13z'/%3E%3Cpath d='M17 16h15l4 4h12M23 33h18M23 39h12'/%3E%3C/g%3E%3C/svg%3E">
   <meta name="description" content="Учебный менеджер паролей.">
-  <title>Менеджер паролей</title>
+  <title>Хранилище — SnowWard</title>
+  <link rel="stylesheet" href="./theme.css">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.js"></script>
 </head>
@@ -21,10 +25,16 @@
             <path d="M12 15v2"/>
           </svg>
         </span>
-        Менеджер паролей
+        SnowWard
       </a>
       <div class="top-tools">
-        <a class="button button-small button-quiet" href="./api.html">API</a>
+        <a class="utility-link" href="./api.html" target="_blank" rel="noopener">API</a>
+        <button type="button" class="mode-switch" role="switch" aria-label="Светлая тема" aria-checked="false" title="Включить светлую тему">
+      <span class="mode-track" aria-hidden="true">
+        <svg class="mode-moon" viewBox="0 0 24 24"><path d="M19.9 14.7A8.3 8.3 0 0 1 9.3 4.1a8.6 8.6 0 1 0 10.6 10.6Z"/></svg>
+        <svg class="mode-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.7"/><path d="M12 2v2.4m0 15.2V22M2 12h2.4m15.2 0H22M5 5l1.7 1.7m10.6 10.6L19 19M5 19l1.7-1.7M17.3 6.7 19 5"/></svg>
+      </span>
+    </button>
         <div id="account" class="account" hidden>
           <span id="username" class="account-name"></span>
           <button id="logout" class="button button-small button-quiet" type="button">Выйти</button>
@@ -41,6 +51,11 @@
       <div class="panel auth-panel">
         <h1 id="auth-title" tabindex="-1">Вход в хранилище</h1>
         <p id="auth-description" class="muted">Введите имя пользователя и мастер-пароль.</p>
+        <div id="demo-credentials" class="demo-login" hidden>
+          <strong>Данные для входа в демо</strong>
+          <span>Логин · <code>demo</code></span>
+          <span>Мастер-пароль · <code>Demo-vault-2026!</code></span>
+        </div>
         <form id="auth-form">
           <label for="auth-user">Имя пользователя</label>
           <input id="auth-user" name="username" autocomplete="username" required minlength="3" maxlength="40" pattern="[a-zA-Z0-9_.\-]{3,40}" aria-describedby="user-hint">
@@ -52,10 +67,10 @@
           <button id="auth-submit" class="button button-primary" type="submit">Войти</button>
           <button id="auth-toggle" class="button button-quiet" type="button">Создать аккаунт</button>
         </form>
-        <p id="demo-credentials" class="hint" hidden>Логин <code>demo</code> · Мастер-пароль <code>Demo-vault-2026!</code></p>
         <p class="auth-about"><a href="./about.html">О проекте</a></p>
         <noscript>Для работы приложения включите JavaScript.</noscript>
       </div>
+      <figure class="auth-art"><img src="./fingerprint.webp" width="1200" height="800" alt="Рельеф отпечатка пальца на графитовой поверхности"></figure>
     </section>
 
     <section id="vault" aria-labelledby="vault-title" hidden>

@@ -1,10 +1,10 @@
-# Менеджер паролей
+# SnowWard
 
 Хранилище учётных записей с поиском, генератором и подтверждением доступа к паролю. Учебный проект Губина А. С.
 
 ## Демо
 
-[Открыть GitHub Pages](https://snoww17.github.io/password-manager/). Вход — `demo` / `Demo-vault-2026!`. Используйте вымышленные данные. Записи демо сбрасываются при выходе и перезагрузке.
+Демо находится в каталоге `docs`. Для просмотра запустите `python -m http.server 8000 --directory docs` из корня проекта и откройте [локальное демо](http://localhost:8000/). Вход — `demo` / `Demo-vault-2026!`. Используйте вымышленные данные. Записи демо сбрасываются при выходе и перезагрузке.
 
 ## Запуск
 
@@ -39,3 +39,16 @@ python -m unittest -v test_api
 ```
 
 Проверки охватывают поиск и CRUD, генератор, шифротекст в базе и выдачу пароля при действующей сессии, верном мастер-пароле и совпадении владельца.
+
+## История
+
+Репозиторий SnowWard создан 7 декабря 2026 года. Ранние коммиты перенесены из [password-manager](https://github.com/snoww17/password-manager) с исходными идентификаторами. Даты в таблице взяты из истории Git.
+
+| Дата | Изменение | Коммит |
+|---|---|---|
+| 19 октября | Сервер и конфигурация PostgreSQL | [fe7f50b](https://github.com/snoww17/snowward-manager/commit/fe7f50b2ae721ac88b9dcf72dcb0df8ce6f8788f) |
+| 18 ноября | Адаптивный интерфейс | [6dec68a](https://github.com/snoww17/snowward-manager/commit/6dec68aabcac2cbd1c6a632c5ff061c9714d6dc0) |
+| 22 ноября | Вход в демо и подтверждение доступа к паролю | [1a6cf76](https://github.com/snoww17/snowward-manager/commit/1a6cf7688b7ee629e750fd3ccb15383fde12066d) |
+| 29 ноября | Тесты авторизации и операций с записями | [5ff615b](https://github.com/snoww17/snowward-manager/commit/5ff615b57cdd24265632e8429fecc3df0c6a766b) |
+| 1 декабря | Аватарки для записей | [bcbce7d](https://github.com/snoww17/snowward-manager/commit/bcbce7dab1a1eb8f8f736b14adb58a4994136880) |
+| 7 декабря | Интерфейс SnowWard и светлая и тёмная темы | [История ветки main](https://github.com/snoww17/snowward-manager/commits/main/) |
