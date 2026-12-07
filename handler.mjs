@@ -45,7 +45,9 @@ export function makeHandler(assets) {
       return receiveInquiry(request,env.DB);
     }
     if (!["GET","HEAD"].includes(request.method)) return new Response(null,{status:405,headers:{Allow:"GET, HEAD"}});
-    const file = Object.hasOwn(assets,path) ? assets[path] : path === "/" ? assets["/index.html"] : null;
+    if (path === "/demo") return Response.redirect(new URL("/demo/",request.url),308);
+    const name = path.endsWith("/") ? path + "index.html" : path;
+    const file = Object.hasOwn(assets,name) ? assets[name] : null;
     if (!file) return new Response("Страница не найдена",{status:404,headers:{"Content-Type":"text/plain; charset=utf-8"}});
     const headers = {"Content-Type":file.type, "X-Content-Type-Options":"nosniff","Referrer-Policy":"strict-origin-when-cross-origin"};
     const bytes = request.method === "HEAD" ? null : Uint8Array.from(atob(file.body),c=>c.charCodeAt(0));

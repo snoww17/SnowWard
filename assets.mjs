@@ -1,9 +1,18 @@
-import {readFileSync} from "node:fs";
-const types = {
-  "index.html": "text/html; charset=utf-8", "design.html": "text/html; charset=utf-8",
-  "style.css": "text/css; charset=utf-8", "appearance.js": "text/javascript; charset=utf-8",
-  "site.js": "text/javascript; charset=utf-8", "fingerprint.webp": "image/webp"
+import {readFileSync, readdirSync} from "node:fs";
+import {extname} from "node:path";
+
+const publicRoot = new URL("./public/", import.meta.url);
+const mime = {
+  ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8",
+  ".js":"text/javascript; charset=utf-8", ".json":"application/json", ".webp":"image/webp"
 };
-export const assets = Object.fromEntries(Object.entries(types).map(([name,type]) => [
-  "/" + name, {type,body:readFileSync(new URL("./public/"+name,import.meta.url)).toString("base64")}
-]));
+const entries = [];
+for (const prefix of ["","demo/"]) {
+  for (const file of readdirSync(new URL(prefix,publicRoot),{withFileTypes:true})) {
+    const type = mime[extname(file.name)];
+    if (!file.isFile() || !type || file.name.startsWith(".")) continue;
+    const name = prefix+file.name;
+    entries.push(["/"+name,{type,body:readFileSync(new URL(name,publicRoot)).toString("base64")}]);
+  }
+}
+export const assets = Object.fromEntries(entries);

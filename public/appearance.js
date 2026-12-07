@@ -25,5 +25,33 @@ function paintAppearance(theme, mode) {
   ["--base","--panel","--accent","--paper"].forEach((key,i) => root.style.setProperty(key,colors[i]));
   document.querySelector('meta[name="theme-color"]').content = colors[0];
 }
-const firstAppearance = readAppearance(storedPreferences());
-paintAppearance(firstAppearance.theme,firstAppearance.mode);
+const appearance = readAppearance(storedPreferences());
+function renderAppearance() {
+  const {theme,mode} = appearance;
+  paintAppearance(theme,mode);
+  const button = document.querySelector(".mode-switch");
+  if (button) {
+    button.setAttribute("aria-checked", String(mode === "light"));
+    button.title = mode === "light" ? "Включить тёмную тему" : "Включить светлую тему";
+  }
+  window.dispatchEvent(new Event("snowward-appearance"));
+}
+function setAppearance(theme, mode) {
+  Object.assign(appearance, {theme,mode});
+  try { localStorage.setItem(preferenceKey, JSON.stringify({theme:theme.id,mode})); } catch {}
+  renderAppearance();
+}
+renderAppearance();
+document.addEventListener("DOMContentLoaded", () => {
+  renderAppearance();
+  document.querySelector(".mode-switch")?.addEventListener("click", () => {
+    setAppearance(appearance.theme, appearance.mode === "light" ? "dark" : "light");
+  });
+});
+function syncAppearance() {
+  const saved = storedPreferences();
+  if (Object.keys(saved).length) Object.assign(appearance,readAppearance(saved));
+  renderAppearance();
+}
+window.addEventListener("pageshow", syncAppearance);
+window.addEventListener("storage", event => { if (event.key === preferenceKey) syncAppearance(); });

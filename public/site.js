@@ -1,25 +1,16 @@
 "use strict";
-const prefs = { ...firstAppearance };
 const designPage = !!document.querySelector("#palettes");
-const modeButton = document.querySelector(".mode-switch");
-function applyPreferences(persist = false) {
-  const {theme, mode} = prefs;
-  paintAppearance(theme, mode);
-  const light = mode === "light";
-  modeButton.setAttribute("aria-checked", String(light));
-  modeButton.title = light ? "Включить тёмную тему" : "Включить светлую тему";
-  if (designPage) {
-    const colors = light ? theme.light : theme.colors;
-    document.getElementById("applied").textContent = theme.name + " · " + colors.join(" / ");
-    document.querySelectorAll(".palette").forEach((label,i) => {
-      const shades = light ? palettes[i].light : palettes[i].colors;
-      label.querySelectorAll(".swatches i").forEach((swatch,j) => swatch.style.backgroundColor = shades[j]);
-      label.querySelector("em").textContent = shades[0];
-    });
-  }
-  if (persist) {
-    try { localStorage.setItem(preferenceKey, JSON.stringify({theme:theme.id, mode})); } catch {}
-  }
+function renderPalette() {
+  const {theme, mode} = appearance;
+  const colors = mode === "light" ? theme.light : theme.colors;
+  document.getElementById("applied").textContent = theme.name + " · " + colors.join(" / ");
+  document.querySelectorAll(".palette").forEach((label,i) => {
+    const palette = palettes[i];
+    const shades = mode === "light" ? palette.light : palette.colors;
+    label.querySelector("input").checked = palette.id === theme.id;
+    label.querySelectorAll(".swatches i").forEach((swatch,j) => swatch.style.backgroundColor = shades[j]);
+    label.querySelector("em").textContent = shades[0];
+  });
 }
 function makePaletteChoices(container) {
   for (const item of palettes) {
@@ -31,8 +22,8 @@ function makePaletteChoices(container) {
     radio.className = "choice-input";
     radio.name = "theme";
     radio.value = item.id;
-    radio.checked = item === prefs.theme;
-    radio.addEventListener("change", () => { if (radio.checked) { prefs.theme = item; applyPreferences(true); } });
+    radio.checked = item === appearance.theme;
+    radio.addEventListener("change", () => { if (radio.checked) { setAppearance(item, appearance.mode); } });
     content.className = "palette-inner";
     const strip = document.createElement("span");
     strip.className = "swatches";
@@ -51,22 +42,10 @@ function makePaletteChoices(container) {
 }
 if (designPage) {
   makePaletteChoices(document.getElementById("palettes"));
+  renderPalette();
+  window.addEventListener("snowward-appearance", renderPalette);
   document.querySelector('nav a[href="design.html"]').setAttribute("aria-current","page");
 }
-applyPreferences();
-modeButton.addEventListener("click", () => {
-  prefs.mode = prefs.mode === "dark" ? "light" : "dark";
-  applyPreferences(true);
-});
-function syncPreferences() {
-  const latest = storedPreferences();
-  if (!Object.keys(latest).length) return;
-  Object.assign(prefs, readAppearance(latest));
-  document.querySelectorAll(".choice-input").forEach(el => { el.checked = el.value === prefs.theme.id; });
-  applyPreferences();
-}
-window.addEventListener("pageshow", syncPreferences);
-window.addEventListener("storage", event => { if (event.key === preferenceKey) syncPreferences(); });
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 if ("IntersectionObserver" in window) {
   function observeEntrance(className, root = null) {

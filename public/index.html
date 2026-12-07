@@ -8,6 +8,7 @@
   <meta name="description" content="SnowWard — презентация учебного менеджера паролей Губина А. С. Устройство проекта, демонстрация и варианты оформления.">
   <title>SnowWard — Менеджер паролей</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23141b25'/%3E%3Cg fill='none' stroke='%23ced5df' stroke-width='3'%3E%3Cpath d='M13 20h15l4 4h19v23H13z'/%3E%3Cpath d='M17 16h15l4 4h12M23 33h18M23 39h12'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="style.css">
   <script defer src="site.js"></script>
 </head>
@@ -47,7 +48,7 @@
         <h1 id="hero-name">SnowWard</h1>
         <p class="hero-sub">Менеджер паролей</p>
         <p class="intro">Личная картотека учётных записей. Помогает найти нужный сервис, создать пароль и подтвердить доступ к нему.</p>
-        <div class="actions"><a class="button primary press" href="https://snoww17.github.io/password-manager/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Открыть демо</a><a class="button quiet press" href="#contact">Связаться с автором</a></div>
+        <div class="actions"><a class="button primary press" href="demo/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Открыть демо</a><a class="button quiet press" href="#contact">Связаться с автором</a></div>
       </div>
       <figure class="hero-art"><img src="fingerprint.webp" alt="Рельеф отпечатка пальца на матовой графитовой поверхности." fetchpriority="high" width="1200" height="800"></figure>
     </section>
@@ -62,7 +63,7 @@
         <div class="project-text enter">
           <p>Пользователь хранит логин, адрес сайта и пароль в одной карточке. Поиск помогает отыскать запись по названию сервиса, а генератор предлагает новый пароль при создании или редактировании.</p>
           <p>В локальной версии сервер проверяет владельца записи. Чтобы увидеть или скопировать пароль, владелец повторно вводит мастер-пароль.</p>
-          <a class="text-link" href="https://snoww17.github.io/password-manager/api.html">Документация API</a>
+          <a class="text-link" href="demo/api.html">Документация API</a>
         </div>
         <div class="detail-list enter">
           <div class="detail"><button class="detail-toggle press" aria-expanded="false" aria-controls="detail-1"><span>Хранение паролей</span><span class="plus" aria-hidden="true"></span></button><div class="fold" id="detail-1" inert><div><p>Сервер шифрует пароли записей с помощью AES-GCM. В PostgreSQL попадают зашифрованные значения.</p></div></div></div>
@@ -75,7 +76,7 @@
     <section class="section" id="formats" aria-labelledby="formats-title">
       <div class="section-head enter"><p class="kicker ruled">Форматы и стоимость</p><h2 id="formats-title">Как попробовать проект</h2></div>
       <div class="offer-grid">
-        <article class="offer enter"><p class="kicker">В браузере</p><h3>Демонстрация</h3><p>Откройте готовое хранилище с учебными записями. Данные для входа указаны на странице демо.</p><div><strong>Бесплатно</strong><a class="text-link" href="https://snoww17.github.io/password-manager/">Открыть демо</a></div></article>
+        <article class="offer enter"><p class="kicker">В браузере</p><h3>Демонстрация</h3><p>Откройте готовое хранилище с учебными записями. Данные для входа указаны на странице демо.</p><div><strong>Бесплатно</strong><a class="text-link" href="demo/">Открыть демо</a></div></article>
         <article class="offer enter"><p class="kicker">На своём компьютере</p><h3>Полная версия</h3><p>Запустите приложение и базу данных через Docker Compose. Инструкция и исходный код доступны в репозитории.</p><div><strong>Бесплатно</strong><a class="text-link" href="https://github.com/snoww17/password-manager#запуск">Инструкция по запуску</a></div></article>
       </div>
     </section>
