@@ -25,7 +25,7 @@ docker compose ps
 
 ## API и данные
 
-[Описание маршрутов](https://snoww17.github.io/password-manager/api.html) и [схема OpenAPI](docs/openapi.json). Интерфейс отправляет запросы через Fetch. Вход выдаёт токен сессии. Сервер проверяет владельца записи при каждом обращении к ней. Чтобы показать или скопировать пароль, нужно подтвердить мастер-пароль.
+[Описание маршрутов](docs/api.html) и [схема OpenAPI](docs/openapi.json). Интерфейс отправляет запросы через Fetch. Вход выдаёт токен сессии. Сервер проверяет владельца записи при каждом обращении к ней. Чтобы показать или скопировать пароль, нужно подтвердить мастер-пароль.
 
 Мастер-пароль проверяется по хешу Argon2id. Пароли записей зашифрованы с помощью AES-GCM. Полная версия использует FastAPI и PostgreSQL. GitHub Pages содержит интерфейс и учебные записи.
 
@@ -48,9 +48,9 @@ python -m unittest -v test_api
 
 | Дата | Изменение | Коммит |
 |---|---|---|
-| 19 октября | Сервер и конфигурация PostgreSQL | [fe7f50b](https://github.com/snoww17/snowward-manager/commit/fe7f50b2ae721ac88b9dcf72dcb0df8ce6f8788f) |
-| 18 ноября | Адаптивный интерфейс | [6dec68a](https://github.com/snoww17/snowward-manager/commit/6dec68aabcac2cbd1c6a632c5ff061c9714d6dc0) |
-| 22 ноября | Вход в демо и подтверждение доступа к паролю | [1a6cf76](https://github.com/snoww17/snowward-manager/commit/1a6cf7688b7ee629e750fd3ccb15383fde12066d) |
-| 29 ноября | Тесты авторизации и операций с записями | [5ff615b](https://github.com/snoww17/snowward-manager/commit/5ff615b57cdd24265632e8429fecc3df0c6a766b) |
-| 1 декабря | Аватарки для записей | [bcbce7d](https://github.com/snoww17/snowward-manager/commit/bcbce7dab1a1eb8f8f736b14adb58a4994136880) |
-| 7 декабря | Интерфейс SnowWard и светлая и тёмная темы | [История ветки main](https://github.com/snoww17/snowward-manager/commits/main/) |
+| 19 октября | Сервер и конфигурация PostgreSQL | [fe7f50b](https://github.com/snoww17/SnowWard/commit/fe7f50b2ae721ac88b9dcf72dcb0df8ce6f8788f) |
+| 18 ноября | Адаптивный интерфейс | [6dec68a](https://github.com/snoww17/SnowWard/commit/6dec68aabcac2cbd1c6a632c5ff061c9714d6dc0) |
+| 22 ноября | Вход в демо и подтверждение доступа к паролю | [1a6cf76](https://github.com/snoww17/SnowWard/commit/1a6cf7688b7ee629e750fd3ccb15383fde12066d) |
+| 29 ноября | Тесты авторизации и операций с записями | [5ff615b](https://github.com/snoww17/SnowWard/commit/5ff615b57cdd24265632e8429fecc3df0c6a766b) |
+| 1 декабря | Аватарки для записей | [bcbce7d](https://github.com/snoww17/SnowWard/commit/bcbce7dab1a1eb8f8f736b14adb58a4994136880) |
+| 7 декабря | Интерфейс SnowWard и светлая и тёмная темы | [История ветки main](https://github.com/snoww17/SnowWard/commits/main/) |
