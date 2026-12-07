@@ -1,32 +1,16 @@
 "use strict";
-const names = [
-  {name:"Givellum", note:"Буква G и vellum — тонкий пергамент для рукописей."},
-  {name:"Gubfolio", note:"Начало фамилии Губин и folio — лист или том. Самое личное название."},
-  {name:"Snoww Ledger", note:"Ваш ник Snoww и ledger — учётная книга. Ассоциация с аккуратным реестром."},
-  {name:"Snoww Signet", note:"Ваш ник Snoww и signet — именная печать. Отсылка к подтверждению доступа."}
-];
-const saved = storedPreferences();
-const prefs = {
-  ...firstAppearance,
-  brand: names.find(n => n.name === saved.brand) || names[0]
-};
+const prefs = { ...firstAppearance };
 const designPage = !!document.querySelector("#palettes");
 const modeButton = document.querySelector(".mode-switch");
 function applyPreferences(persist = false) {
-  const {theme, brand, mode} = prefs;
+  const {theme, mode} = prefs;
   paintAppearance(theme, mode);
   const light = mode === "light";
   modeButton.setAttribute("aria-checked", String(light));
   modeButton.title = light ? "Включить тёмную тему" : "Включить светлую тему";
-  document.querySelectorAll("[data-brand]").forEach(node => {
-    node.textContent = brand.name;
-    node.classList.toggle("long", brand.name.length > 9);
-  });
-  document.title = designPage ? "Варианты дизайна — " + brand.name : brand.name + " — Менеджер паролей";
   if (designPage) {
-    document.getElementById("name-note").textContent = brand.note;
     const colors = light ? theme.light : theme.colors;
-    document.getElementById("applied").textContent = brand.name + " · " + theme.name + " · " + colors.join(" / ");
+    document.getElementById("applied").textContent = theme.name + " · " + colors.join(" / ");
     document.querySelectorAll(".palette").forEach((label,i) => {
       const shades = light ? palettes[i].light : palettes[i].colors;
       label.querySelectorAll(".swatches i").forEach((swatch,j) => swatch.style.backgroundColor = shades[j]);
@@ -34,42 +18,39 @@ function applyPreferences(persist = false) {
     });
   }
   if (persist) {
-    try { localStorage.setItem(preferenceKey, JSON.stringify({theme:theme.id, brand:brand.name, mode})); } catch {}
+    try { localStorage.setItem(preferenceKey, JSON.stringify({theme:theme.id, mode})); } catch {}
   }
 }
-function makeChoices(container, list, selected, group, onSelect) {
-  for (const item of list) {
+function makePaletteChoices(container) {
+  for (const item of palettes) {
     const label = document.createElement("label");
     const radio = document.createElement("input");
     const content = document.createElement("span");
-    label.className = group === "theme" ? "palette" : "name-option";
+    label.className = "palette";
     radio.type = "radio";
     radio.className = "choice-input";
-    radio.name = group;
-    radio.value = item.id || item.name;
-    radio.checked = item === selected;
-    radio.addEventListener("change", () => { if (radio.checked) { onSelect(item); applyPreferences(true); } });
-    content.className = group === "theme" ? "palette-inner" : "name-label";
-    if (item.colors) {
-      const strip = document.createElement("span");
-      strip.className = "swatches";
-      strip.setAttribute("aria-hidden", "true");
-      for (const color of item.colors) {
-        const chip = document.createElement("i");
-        chip.style.backgroundColor = color;
-        strip.append(chip);
-      }
-      const code = document.createElement("em");
-      code.textContent = item.colors[0];
-      content.append(strip, item.name, code);
-    } else { content.textContent = item.name; }
+    radio.name = "theme";
+    radio.value = item.id;
+    radio.checked = item === prefs.theme;
+    radio.addEventListener("change", () => { if (radio.checked) { prefs.theme = item; applyPreferences(true); } });
+    content.className = "palette-inner";
+    const strip = document.createElement("span");
+    strip.className = "swatches";
+    strip.setAttribute("aria-hidden", "true");
+    for (const color of item.colors) {
+      const chip = document.createElement("i");
+      chip.style.backgroundColor = color;
+      strip.append(chip);
+    }
+    const code = document.createElement("em");
+    code.textContent = item.colors[0];
+    content.append(strip, item.name, code);
     label.append(radio,content);
     container.append(label);
   }
 }
 if (designPage) {
-  makeChoices(document.getElementById("palettes"), palettes, prefs.theme, "theme", theme => prefs.theme = theme);
-  makeChoices(document.getElementById("names"), names, prefs.brand, "brand", brand => prefs.brand = brand);
+  makePaletteChoices(document.getElementById("palettes"));
   document.querySelector('nav a[href="design.html"]').setAttribute("aria-current","page");
 }
 applyPreferences();
@@ -81,8 +62,7 @@ function syncPreferences() {
   const latest = storedPreferences();
   if (!Object.keys(latest).length) return;
   Object.assign(prefs, readAppearance(latest));
-  prefs.brand = names.find(n => n.name === latest.brand) || prefs.brand;
-  document.querySelectorAll(".choice-input").forEach(el => { el.checked = el.value === (el.name === "theme" ? prefs.theme.id : prefs.brand.name); });
+  document.querySelectorAll(".choice-input").forEach(el => { el.checked = el.value === prefs.theme.id; });
   applyPreferences();
 }
 window.addEventListener("pageshow", syncPreferences);

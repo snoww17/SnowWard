@@ -23,7 +23,7 @@ button { cursor: pointer; color: inherit }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px }
 ::selection { color: var(--base); background: var(--accent) }
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden }
-.icon, .brand svg, .sample-mark svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0 }
+.icon, .brand svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0 }
 .wrap { width: min(1240px, 89%); margin-inline: auto }
 .skip { position: absolute; left: 1rem; top: -5rem; padding: .6rem 1rem; background: var(--paper); color: var(--base); z-index: 4 }
 .skip:focus { top: .5rem }
@@ -71,7 +71,7 @@ nav a:hover, nav a[aria-current="page"] { color: var(--paper); border-bottom-col
 h1,h2,h3,p,figure,dl,dd { margin: 0 }
 h1,h2,h3 { font-family: var(--serif); font-weight: 400 }
 .hero h1 { font-size: clamp(4rem,7.15vw,7.45rem); line-height: 1.05; letter-spacing: -.066em; margin: 1rem 0 .28rem; overflow-wrap: anywhere }
-.hero h1.long { font-size: clamp(3rem,5.25vw,5.25rem) }
+
 .hero-sub { font: italic clamp(1.65rem,2.45vw,2.55rem)/1.2 var(--serif); color: var(--accent); letter-spacing: -.035em }
 .intro, .lead, .project-text p, .contact-copy>p:not(.kicker) { color: var(--muted); line-height: 1.7; max-width: 60ch }
 .intro { margin: clamp(1.4rem,2.3vw,2rem) 0; max-width: 42ch; font-size: 1.07rem }
@@ -95,7 +95,7 @@ dd { font-size: 1.02rem; font-weight: 500 } dd span { color: var(--muted); font-
 .section-head { margin-bottom: 1.85rem }
 h2,.lab-intro h1 { font-size: clamp(2.2rem,3.8vw,3.8rem); line-height: 1.14; letter-spacing: -.048em; margin: .7rem 0 0 }
 .lead { margin-top: .8rem; max-width: 65ch }
-.project-grid,.contact,.name-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: start; gap: clamp(2rem,7vw,7rem) }
+.project-grid,.contact { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: start; gap: clamp(2rem,7vw,7rem) }
 .project-text p+p,.contact-copy>p:not(.kicker) { margin-top: .9rem }
 .text-link { display: inline-block; font-size: .94rem; text-decoration: underline; text-underline-offset: .27em; text-decoration-color: var(--accent); padding-block: .2rem }
 .text-link:hover { color: var(--accent) }
@@ -136,24 +136,18 @@ h2,.lab-intro h1 { font-size: clamp(2.2rem,3.8vw,3.8rem); line-height: 1.14; let
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0 }
 legend { padding: 0; margin-bottom: .75rem }
 .palette-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: .7rem }
-.palette,.name-option { position: relative; display: block; cursor: pointer; min-width: 0 }
+.palette { position: relative; display: block; cursor: pointer; min-width: 0 }
 .choice-input { position: absolute; top: 10px; left: 10px; opacity: 0; width: 1px; height: 1px }
-.palette-inner,.name-label { display: block; padding: .8rem; border: 1px solid var(--line); border-radius: 4px; font-size: .93rem }
+.palette-inner { display: block; padding: .8rem; border: 1px solid var(--line); border-radius: 4px; font-size: .93rem }
 .palette-inner { height: 100% }
-.palette:hover .palette-inner,.name-option:hover .name-label { border-color: var(--accent) }
+.palette:hover .palette-inner { border-color: var(--accent) }
 .choice-input:checked+span { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--panel) }
 .choice-input:focus-visible+span { outline: 2px solid var(--paper); outline-offset: 3px }
 .swatches { display: flex; border: 1px solid var(--line); border-radius: 2px; overflow: hidden; height: 34px; margin-bottom: .6rem }
 .swatches i { flex: 1 }
 .palette em { display: block; font-size: .78rem; color: var(--muted); font-style: normal; margin-top: .2rem }
-.name-layout { margin: 1.8rem 0 1rem; gap: 1.4rem; align-items: center }
-.names { display: flex; gap: .5rem; flex-wrap: wrap }
-.name-label { padding: .6rem .8rem }
-.specimen { background: var(--panel); border-left: 2px solid var(--accent); display: flex; align-items: center; padding: 1rem 1.4rem; gap: 1rem; min-height: 94px }
-.specimen strong { font: 2rem/1.15 var(--serif); letter-spacing: -.045em }
-.specimen p { font-size: .9rem; color: var(--muted); margin: .25rem 0 0 }
-.sample-mark svg { width: 2rem; height: 2rem; color: var(--accent) }
-.applied { margin-bottom: .3rem }
+
+.applied { margin: 1rem 0 .3rem }
 .windows { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem }
 .window { padding: clamp(1rem,1.65vw,1.5rem) }
 .window header { display: flex; align-items: center; gap: .7rem }
@@ -196,11 +190,11 @@ legend { padding: 0; margin-bottom: .75rem }
   .hero { grid-template-columns: 1fr; padding: 2.4rem 0 1.5rem; gap: 1.6rem }
   .hero-art { max-width: 540px; width: 100%; justify-self: start }
   .hero h1 { font-size: clamp(3.9rem,12vw,5.0rem) }
-  .hero h1.long { font-size: clamp(2.9rem,9vw,4.2rem) }
+
   .intro { margin: 1rem 0 1.25rem }
   .facts { grid-template-columns: 1fr 1fr; row-gap: 1rem }
   .facts>div:last-child { border: none; padding-left: 0 }
-  .project-grid,.contact,.name-layout { grid-template-columns: 1fr; gap: 1.5rem }
+  .project-grid,.contact { grid-template-columns: 1fr; gap: 1.5rem }
   .windows { grid-template-columns: 1fr }
   .window { padding: 1.2rem }
   .stage { min-height: 140px }
