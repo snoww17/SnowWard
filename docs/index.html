@@ -79,7 +79,10 @@
           <h1 id="vault-title" tabindex="-1">Хранилище</h1>
           <p class="muted">Сохранённые логины и пароли</p>
         </div>
-        <button id="new-entry" class="button button-primary" type="button"><span class="plus" aria-hidden="true">+</span> Новая запись</button>
+        <div class="vault-actions">
+          <button id="security-open" class="button button-outline" type="button" hidden>Безопасность</button>
+          <button id="new-entry" class="button button-primary" type="button"><span class="plus" aria-hidden="true">+</span> Новая запись</button>
+        </div>
       </div>
       <div class="panel list-panel">
         <div class="list-toolbar">
@@ -96,6 +99,27 @@
         <button id="retry" class="button button-quiet" type="button" hidden>Повторить загрузку</button>
         <ul id="entries" class="entry-list" aria-label="Сохранённые записи"></ul>
         <p id="empty" class="empty muted" hidden></p>
+      </div>
+    </section>
+
+    <section id="security" aria-labelledby="security-title" hidden>
+      <button id="security-back" class="button button-back" type="button"><span aria-hidden="true">←</span> К хранилищу</button>
+      <div class="page-head"><div><h1 id="security-title" tabindex="-1">Безопасность</h1></div></div>
+      <p id="security-message" class="message" role="status" hidden></p>
+      <button id="security-retry" class="button button-outline" type="button" hidden>Повторить проверку</button>
+      <div id="security-results" class="security-grid" hidden>
+        <article class="panel issue-card" aria-labelledby="weak-title">
+          <header><h2 id="weak-title">Слабые пароли</h2><span id="weak-count" class="issue-count"></span></header>
+          <p class="muted">Эти пароли легко угадать. Замените их более надёжными.</p>
+          <ul id="weak-list" class="issue-list"></ul>
+          <p id="weak-empty" class="issue-empty" hidden>Слабых паролей нет.</p>
+        </article>
+        <article class="panel issue-card" aria-labelledby="reused-title">
+          <header><h2 id="reused-title">Повторяющиеся пароли</h2><span id="reused-count" class="issue-count"></span></header>
+          <p class="muted">У этих записей пароли совпадают. Задайте каждому сервису свой пароль.</p>
+          <ul id="reused-list" class="issue-list"></ul>
+          <p id="reused-empty" class="issue-empty" hidden>У каждой записи свой пароль.</p>
+        </article>
       </div>
     </section>
 
@@ -141,10 +165,16 @@
         </div>
         <label for="entry-password">Пароль</label>
         <div class="password-input">
-          <input id="entry-password" name="password" type="password" autocomplete="new-password" maxlength="512" required aria-describedby="entry-hint">
+          <input id="entry-password" name="password" type="password" autocomplete="new-password" maxlength="512" required aria-describedby="entry-hint strength-label">
           <button id="show-input" class="button button-quiet" type="button" aria-controls="entry-password" aria-pressed="false">Показать</button>
         </div>
         <small id="entry-hint" class="hint">Введите пароль или создайте его при помощи генератора.</small>
+        <div class="strength">
+          <div class="strength-caption"><span>Надёжность пароля</span><strong id="strength-label" role="status">Введите пароль</strong></div>
+          <div id="strength-track" class="strength-track" role="meter" aria-label="Надёжность пароля" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" aria-valuetext="Введите пароль">
+            <i></i><i></i><i></i><i></i><i></i>
+          </div>
+        </div>
         <details id="generator" class="generator">
           <summary>Генератор паролей</summary>
           <div class="generator-body">

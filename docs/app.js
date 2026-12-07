@@ -1,8 +1,9 @@
 import { demoMode } from './config.js';
+import { scoreEntries, stopEstimator } from './strength.js';
 import { avatarChanges, avatarIcon, clearAvatarPicker, clearAvatars, openAvatarPicker, showAvatar } from './avatars.js';
 
 const $ = (id) => document.getElementById(id);
-const screens = ['auth', 'vault', 'detail', 'editor'];
+const screens = ['auth', 'vault', 'detail', 'editor', 'security'];
 const state = {
   token: null,
   screen: 'auth',
@@ -10,13 +11,18 @@ const state = {
   entries: null,
   entry: null,
   editing: null,
+  fixing: false,
   register: false,
   listRequest: 0,
 };
 let searchTimer;
 let passwordTimer;
 let confirmation;
+let strengthTimer;
+let strengthRequest = 0;
+const strengthLabels = ['Очень слабый', 'Слабый', 'Недостаточно надёжный', 'Надёжный', 'Очень надёжный'];
 const demoApi = demoMode ? (await import('./demo.js')).demoApi : null;
+$('security-open').hidden = !demoMode;
 
 class ApiError extends Error {
   constructor(status, detail) {
@@ -95,6 +101,8 @@ function show(screen) {
     cancelConfirmation();
   }
   if (state.screen === 'editor' && screen !== 'editor') {
+    clearTimeout(strengthTimer);
+    strengthRequest++;
     $('entry-form').reset();
     setPasswordVisible(false);
     clearAvatarPicker();
@@ -109,11 +117,16 @@ function show(screen) {
 }
 
 function resetSession(info = '') {
+  stopEstimator();
   state.token = null;
   delete document.body.dataset.unlocked;
   state.entries = null;
   state.entry = null;
   state.editing = null;
+  state.fixing = false;
+  $('weak-list').replaceChildren();
+  $('reused-list').replaceChildren();
+  $('security-results').hidden = true;
   state.listRequest += 1;
   $('account').hidden = true;
   $('username').textContent = '';
@@ -265,13 +278,84 @@ function setPasswordVisible(visible) {
   $('show-input').textContent = visible ? 'Скрыть' : 'Показать';
 }
 
-function openEditor(entry = null) {
+function renderIssues(group, ids, entries) {
+  const rows = ids.map((id) => {
+    const entry = entries.get(id);
+    const row = document.createElement('li');
+    const info = document.createElement('div');
+    const service = document.createElement('strong');
+    service.textContent = entry.service;
+    const login = document.createElement('span');
+    login.textContent = entry.login;
+    info.append(service, login);
+    const fix = document.createElement('button');
+    fix.type = 'button';
+    fix.className = 'button button-outline';
+    fix.textContent = 'Исправить';
+    fix.setAttribute('aria-label', 'Исправить пароль: ' + entry.service + ', ' + entry.login);
+    fix.addEventListener('click', () => openEditor(entry, true));
+    row.append(info, fix);
+    return row;
+  });
+  $(group + '-list').replaceChildren(...rows);
+  $(group + '-count').textContent = String(rows.length);
+  $(group + '-empty').hidden = rows.length > 0;
+}
+
+async function openSecurity(notice = '') {
+  const navigation = show('security');
+  $('security-results').hidden = true;
+  $('security-retry').hidden = true;
+  message('security-message', 'Проверяем записи…', 'loading');
+  try {
+    const [report, records] = await Promise.all([api('/security'), api('/entries')]);
+    if (navigation !== state.navigation) return;
+    const entries = new Map(records.map((entry) => [entry.id, entry]));
+    for (const group of ['weak', 'reused']) renderIssues(group, report[group], entries);
+    $('security-results').hidden = false;
+    message('security-message', notice);
+  } catch (error) {
+    if (navigation !== state.navigation) return;
+    $('security-retry').hidden = false;
+    message('security-message', describeError(error), 'error');
+  }
+}
+
+function renderStrength(label, score = null) {
+  const track = $('strength-track');
+  $('strength-label').textContent = label;
+  track.setAttribute('aria-valuenow', String(score ?? 0));
+  track.setAttribute('aria-valuetext', label);
+  Array.from(track.children).forEach((segment, i) => segment.classList.toggle('filled', score !== null && i <= score));
+}
+
+function updateStrength() {
+  clearTimeout(strengthTimer);
+  const request = ++strengthRequest;
+  if (!$('entry-password').value) {
+    renderStrength(state.editing ? 'Нет нового пароля' : 'Введите пароль');
+    return;
+  }
+  renderStrength('Оценка…');
+  strengthTimer = setTimeout(async () => {
+    const entry = { password: $('entry-password').value, service: $('service').value.trim(), login: $('login').value.trim() };
+    try {
+      const [score] = await scoreEntries([entry]);
+      if (request === strengthRequest) renderStrength(strengthLabels[score], score);
+    } catch {
+      if (request === strengthRequest) renderStrength('Оценка недоступна');
+    }
+  }, 180);
+}
+
+function openEditor(entry = null, fixing = false) {
   state.editing = entry;
+  state.fixing = fixing;
   $('entry-form').reset();
-  $('generator').open = false;
+  $('generator').open = fixing;
   setPasswordVisible(false);
   $('editor-title').textContent = entry ? 'Редактирование записи' : 'Новая запись';
-  $('editor-back-label').textContent = entry ? 'К записи' : 'К списку';
+  $('editor-back-label').textContent = fixing ? 'К безопасности' : entry ? 'К записи' : 'К списку';
   $('service').value = entry?.service ?? '';
   $('login').value = entry?.login ?? '';
   $('entry-password').required = !entry;
@@ -281,10 +365,13 @@ function openEditor(entry = null) {
   message('editor-message');
   message('generator-message');
   const navigation = show('editor');
+  updateStrength();
   openAvatarPicker(api, entry, () => navigation === state.navigation);
+  if (fixing) $('entry-password').focus();
 }
 
 function leaveEditor() {
+  if (state.fixing) return openSecurity();
   return state.editing ? openDetail(state.editing.id) : openList();
 }
 
@@ -324,6 +411,10 @@ $('home').addEventListener('click', (event) => {
   else $('auth-title').focus();
 });
 $('new-entry').addEventListener('click', () => openEditor());
+$('security-open').addEventListener('click', () => void openSecurity());
+$('security-back').addEventListener('click', () => void openList());
+$('security-retry').addEventListener('click', () => void openSecurity());
+for (const id of ['service', 'login', 'entry-password']) $(id).addEventListener('input', updateStrength);
 $('search').addEventListener('input', () => {
   state.listRequest += 1;
   clearTimeout(searchTimer);
@@ -354,6 +445,7 @@ $('generate').addEventListener('click', () => {
       const result = await api('/passwords/generate', { method: 'POST', body: { length, groups } });
       if (navigation !== state.navigation) return;
       $('entry-password').value = result.password;
+      updateStrength();
       message('generator-message', 'Пароль подставлен в поле формы.');
     } catch (error) {
       if (navigation === state.navigation) message('generator-message', describeError(error), 'error');
@@ -383,7 +475,8 @@ $('entry-form').addEventListener('submit', (event) => {
         body,
       });
       if (navigation === state.navigation) {
-        await openDetail(saved.id, editing ? 'Изменения сохранены.' : 'Запись добавлена.');
+        if (state.fixing) await openSecurity('Запись сохранена. Проверка обновлена.');
+        else await openDetail(saved.id, editing ? 'Изменения сохранены.' : 'Запись добавлена.');
       }
     } catch (error) {
       if (navigation === state.navigation) message('editor-message', describeError(error), 'error');

@@ -191,6 +191,23 @@ a.button { text-decoration: none; }
 .top-tools { flex-wrap: wrap; justify-content: flex-end }
 .reference, .narrow { min-width: 0 }
 .reference .routes dt { overflow-wrap: anywhere }
+.vault-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem }
+.security-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; align-items: start }
+.issue-card header { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem }
+.issue-card > .muted { margin-block: .7rem 1.25rem }
+.issue-count { font-variant-numeric: tabular-nums; color: var(--muted) }
+.issue-list { margin: 0; padding: 0; list-style: none }
+.issue-list li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem; padding-block: .75rem; border-top: 1px solid var(--line) }
+.issue-list li > div { min-width: 0; flex: 1 1 9rem; overflow-wrap: anywhere }
+.issue-list strong, .issue-list span { display: block }
+.issue-list span { color: var(--muted); font-size: .88rem }
+.issue-empty { border-top: 1px solid var(--line); padding-top: 1rem; color: var(--muted) }
+.strength { margin-block: .85rem 1.1rem }
+.strength-caption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .15rem .65rem; font-size: .88rem; color: var(--muted) }
+.strength-caption strong { color: var(--paper); font-weight: 600 }
+.strength-track { display: flex; gap: .3rem; margin-top: .45rem }
+.strength-track i { flex: 1; height: .35rem; border-radius: 2px; background: var(--line); transition: background-color 160ms ease }
+.strength-track .filled { background: var(--accent) }
 input[type="file"] { max-width: 100% }
 @media (max-width: 750px) {
   .top-inner,main { width: calc(100% - 2.25rem) }
