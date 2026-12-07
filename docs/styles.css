@@ -54,7 +54,13 @@ main > section:not([hidden]) { animation: surface-in 240ms ease-out both; }
 .auth-art img { display: block; width: 100%; height: auto; aspect-ratio: 1.5; object-fit: cover; border-radius: 2px }
 .auth-panel form { margin-top: 20px; }
 .auth-panel .button { width: 100%; margin-top: 10px; }
-.auth-panel form .button-primary { background: var(--paper); color: var(--base); border-color: var(--paper) }
+.auth-panel form .button-primary { margin-top: 20px }
+.notice, .message { margin: 0 0 1rem; padding: .65rem 1rem; border-inline-start: 2px solid var(--accent); background: var(--panel); color: var(--paper); overflow-wrap: anywhere }
+.notice, .message[data-type="loading"] { color: var(--muted) }
+.message[data-type="error"] { border-color: var(--danger); color: var(--danger) }
+form > .message { margin-top: 1rem }
+.button { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: .45rem; padding: .6rem 1rem; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--paper); font-weight: 600; line-height: 1.25; text-align: center }
+.button-primary { background: var(--paper); color: var(--base); border-color: var(--paper) }
 .button-primary:hover { background: var(--accent); border-color: var(--accent) }
 .button { transition: transform 140ms var(--ease), background-color 140ms, border-color 140ms }
 .button:active { transform: translateY(1px) scale(.98) }
