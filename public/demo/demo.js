@@ -1,3 +1,5 @@
+import { scoreEntries, isWeak } from './strength.js';
+
 const alphabets = {
   lower: 'abcdefghijklmnopqrstuvwxyz',
   upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
@@ -5,13 +7,21 @@ const alphabets = {
   symbols: '!@#$%^&*()-_=+',
 };
 const DEMO_PASSWORD = 'Demo-vault-2026!';
+// Synthetic credentials for the resettable demo vault.
+const samplePasswords = new Map([
+  [1, '123456'],
+  [2, 'k7%Q2!vB9#s4Xg8@'],
+  [3, 's8B@v2j#H6t5F9!u'],
+  [4, 'k7%Q2!vB9#s4Xg8@'],
+  [5, 'z4%R8n#U3c!F6qY2'],
+]);
 let session = null;
 
 async function loadEntries() {
   const response = await fetch(new URL('./demo-entries.json', import.meta.url));
   if (!response.ok) throw new Error('Не удалось загрузить учебные записи.');
   const data = await response.json();
-  return new Map(data.map((entry) => [entry.id, { ...entry, password: `ExampleOnly-${entry.id}!` }]));
+  return new Map(data.map((entry) => [entry.id, { ...entry, password: samplePasswords.get(entry.id) }]));
 }
 
 function entryView({ id, service, login, avatar }) {
@@ -80,6 +90,19 @@ export async function demoApi(requestPath, method, body, token) {
     throw error;
   }
   if (session !== active) fail(401);
+
+  if (path === '/security') {
+    if (method !== 'GET') fail(405);
+    const records = [...entries.values()].map(({ id, service, login, password }) => ({ id, service, login, password }));
+    const scores = await scoreEntries(records);
+    if (session !== active) fail(401);
+    const frequency = new Map();
+    for (const { password } of records) frequency.set(password, (frequency.get(password) ?? 0) + 1);
+    return {
+      weak: records.filter((_, index) => isWeak(scores[index])).map(({ id }) => id),
+      reused: records.filter(({ password }) => frequency.get(password) > 1).map(({ id }) => id),
+    };
+  }
 
   if (path === '/entries') {
     if (method === 'GET') {
