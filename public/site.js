@@ -1,32 +1,23 @@
 "use strict";
-const palettes = [
-  {id:"ink", name:"Чернильный синий", colors:["#141B25","#202B39","#A4B2C5","#E4E6E9"]},
-  {id:"coal", name:"Матовый уголь", colors:["#151515","#262626","#A9A9A6","#E1E0DC"]},
-  {id:"graphite", name:"Тёплый графит", colors:["#252322","#35312F","#B1A69D","#E7E1DC"]},
-  {id:"slate", name:"Серый сланец", colors:["#282E35","#39434D","#A6B4BF","#E5E9EC"]},
-  {id:"midnight", name:"Полуночный индиго", colors:["#191B2A","#292D42","#A5A9C3","#E4E3ED"]}
-];
 const names = [
   {name:"Givellum", note:"Буква G и vellum — тонкий пергамент для рукописей."},
   {name:"Gubfolio", note:"Начало фамилии Губин и folio — лист или том. Самое личное название."},
   {name:"Snoww Ledger", note:"Ваш ник Snoww и ledger — учётная книга. Ассоциация с аккуратным реестром."},
   {name:"Snoww Signet", note:"Ваш ник Snoww и signet — именная печать. Отсылка к подтверждению доступа."}
 ];
-const preferenceKey = "snoww.project-presentation.v1";
-function storedPreferences() {
-  try { return JSON.parse(localStorage.getItem(preferenceKey)) || {}; } catch { return {}; }
-}
 const saved = storedPreferences();
 const prefs = {
-  theme: palettes.find(p => p.id === saved.theme) || palettes[0],
+  ...firstAppearance,
   brand: names.find(n => n.name === saved.brand) || names[0]
 };
 const designPage = !!document.querySelector("#palettes");
+const modeButton = document.querySelector(".mode-switch");
 function applyPreferences(persist = false) {
-  const {theme, brand} = prefs;
-  document.documentElement.dataset.theme = theme.id;
-  ["--base","--panel","--accent","--paper"].forEach((key,i) => document.documentElement.style.setProperty(key, theme.colors[i]));
-  document.querySelector('meta[name="theme-color"]').content = theme.colors[0];
+  const {theme, brand, mode} = prefs;
+  paintAppearance(theme, mode);
+  const light = mode === "light";
+  modeButton.setAttribute("aria-checked", String(light));
+  modeButton.title = light ? "Включить тёмную тему" : "Включить светлую тему";
   document.querySelectorAll("[data-brand]").forEach(node => {
     node.textContent = brand.name;
     node.classList.toggle("long", brand.name.length > 9);
@@ -34,10 +25,16 @@ function applyPreferences(persist = false) {
   document.title = designPage ? "Варианты дизайна — " + brand.name : brand.name + " — Менеджер паролей";
   if (designPage) {
     document.getElementById("name-note").textContent = brand.note;
-    document.getElementById("applied").textContent = brand.name + " · " + theme.name + " · " + theme.colors.join(" / ");
+    const colors = light ? theme.light : theme.colors;
+    document.getElementById("applied").textContent = brand.name + " · " + theme.name + " · " + colors.join(" / ");
+    document.querySelectorAll(".palette").forEach((label,i) => {
+      const shades = light ? palettes[i].light : palettes[i].colors;
+      label.querySelectorAll(".swatches i").forEach((swatch,j) => swatch.style.backgroundColor = shades[j]);
+      label.querySelector("em").textContent = shades[0];
+    });
   }
   if (persist) {
-    try { localStorage.setItem(preferenceKey, JSON.stringify({theme:theme.id, brand:brand.name})); } catch {}
+    try { localStorage.setItem(preferenceKey, JSON.stringify({theme:theme.id, brand:brand.name, mode})); } catch {}
   }
 }
 function makeChoices(container, list, selected, group, onSelect) {
@@ -76,13 +73,20 @@ if (designPage) {
   document.querySelector('nav a[href="design.html"]').setAttribute("aria-current","page");
 }
 applyPreferences();
-window.addEventListener("pageshow", () => {
+modeButton.addEventListener("click", () => {
+  prefs.mode = prefs.mode === "dark" ? "light" : "dark";
+  applyPreferences(true);
+});
+function syncPreferences() {
   const latest = storedPreferences();
-  prefs.theme = palettes.find(p => p.id === latest.theme) || prefs.theme;
+  if (!Object.keys(latest).length) return;
+  Object.assign(prefs, readAppearance(latest));
   prefs.brand = names.find(n => n.name === latest.brand) || prefs.brand;
   document.querySelectorAll(".choice-input").forEach(el => { el.checked = el.value === (el.name === "theme" ? prefs.theme.id : prefs.brand.name); });
   applyPreferences();
-});
+}
+window.addEventListener("pageshow", syncPreferences);
+window.addEventListener("storage", event => { if (event.key === preferenceKey) syncPreferences(); });
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 if ("IntersectionObserver" in window) {
   function observeEntrance(className, root = null) {

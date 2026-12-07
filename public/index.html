@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="ru" data-theme="ink">
+<html lang="ru" data-theme="coal" data-mode="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#141b25">
+  <meta name="theme-color" content="#151515">
+  <script src="appearance.js"></script>
   <meta name="description" content="Презентация учебного менеджера паролей Губина А. С. Устройство проекта, демонстрация и варианты оформления.">
   <title>Givellum — Менеджер паролей</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23141b25'/%3E%3Cg fill='none' stroke='%23ced5df' stroke-width='3'%3E%3Cpath d='M13 20h15l4 4h19v23H13z'/%3E%3Cpath d='M17 16h15l4 4h12M23 33h18M23 39h12'/%3E%3C/g%3E%3C/svg%3E">
@@ -27,9 +28,15 @@
   <div class="wrap head-inner">
     <a class="brand" href="#top" aria-label="На первый экран"><svg aria-hidden="true"><use href="#i-mark"/></svg><span data-brand>Givellum</span></a>
     <nav aria-label="Навигация по визитке">
-      <a href="index.html#project">Возможности</a><a href="index.html#formats">Стоимость</a><a href="index.html#contact">Контакты</a><a href="design.html">Варианты дизайна</a>
+      <a href="index.html#project">Возможности</a><a href="index.html#formats">Стоимость</a><a href="index.html#contact">Контакты</a><a href="design.html"><span class="design-long">Варианты дизайна</span><span class="design-short">Дизайн</span></a>
     </nav>
-    <a class="code-link" href="https://github.com/snoww17/password-manager"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>Исходный код</a>
+    <a class="code-link" aria-label="Исходный код" href="https://github.com/snoww17/password-manager"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span>Исходный код</span></a>
+    <button type="button" class="mode-switch" role="switch" aria-label="Светлая тема" aria-checked="false" title="Включить светлую тему">
+      <span class="mode-track" aria-hidden="true">
+        <svg class="mode-moon" viewBox="0 0 24 24"><path d="M19.9 14.7A8.3 8.3 0 0 1 9.3 4.1a8.6 8.6 0 1 0 10.6 10.6Z"/></svg>
+        <svg class="mode-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.7"/><path d="M12 2v2.4m0 15.2V22M2 12h2.4m15.2 0H22M5 5l1.7 1.7m10.6 10.6L19 19M5 19l1.7-1.7M17.3 6.7 19 5"/></svg>
+      </span>
+    </button>
   </div>
 </header>
 <main id="main">
